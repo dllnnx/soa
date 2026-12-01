@@ -99,15 +99,19 @@ services:
       dockerfile: deploy/movies/Dockerfile
     image: soa/movies-service
     environment: &movies-env
-      EUREKA_INSTANCE_HOSTNAME: movies-1
+      EUREKA_INSTANCE_HOSTNAME: movies-1.movies.soa.internal
       MOVIES_INTERNAL_TOKEN: ${MOVIES_INTERNAL_TOKEN:-soa-local-internal-token}
       MOVIES_OPERATION_TIMEOUT_MS: ${MOVIES_OPERATION_TIMEOUT_MS:-5000}
       MOVIES_DB_URL: jdbc:postgresql://postgres:5432/movies
       MOVIES_DB_USER: movies
       MOVIES_DB_PASSWORD: movies
+    networks:
+      default:
+        aliases:
+          - movies-1.movies.soa.internal
     volumes: &movies-volumes
-      - ./certs/out/payara.crt:/run/secrets/movies.crt:ro
-      - ./certs/out/payara.key:/run/secrets/movies.key:ro
+      - ./certs/out/movies-wildcard.crt:/run/secrets/movies.crt:ro
+      - ./certs/out/movies-wildcard.key:/run/secrets/movies.key:ro
     healthcheck: &movies-healthcheck
       test: ["CMD", "wget", "-q", "--no-check-certificate", "-O", "/dev/null", "https://127.0.0.1:8181/actuator/health/readiness"]
       interval: 5s
@@ -129,14 +133,22 @@ services:
     container_name: movies-2
     environment:
       <<: *movies-env
-      EUREKA_INSTANCE_HOSTNAME: movies-2
+      EUREKA_INSTANCE_HOSTNAME: movies-2.movies.soa.internal
+    networks:
+      default:
+        aliases:
+          - movies-2.movies.soa.internal
 
   movies-3:
     <<: *movies
     container_name: movies-3
     environment:
       <<: *movies-env
-      EUREKA_INSTANCE_HOSTNAME: movies-3
+      EUREKA_INSTANCE_HOSTNAME: movies-3.movies.soa.internal
+    networks:
+      default:
+        aliases:
+          - movies-3.movies.soa.internal
 
   gateway:
     build:
