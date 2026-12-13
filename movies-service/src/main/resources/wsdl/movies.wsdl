@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:m="urn:soa:movies:v1" targetNamespace="urn:soa:movies:v1">
+  <wsdl:types>
+    <xs:schema>
+      <xs:import namespace="urn:soa:movies:v1" schemaLocation="moviesTypes.xsd"/>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="MoviesFault"><wsdl:part name="fault" element="m:MoviesFault"/></wsdl:message>
+  <wsdl:message name="CreateMovieRequest"><wsdl:part name="body" element="m:CreateMovieRequest"/></wsdl:message>
+  <wsdl:message name="CreateMovieResponse"><wsdl:part name="body" element="m:CreateMovieResponse"/></wsdl:message>
+  <wsdl:message name="GetMovieRequest"><wsdl:part name="body" element="m:GetMovieRequest"/></wsdl:message>
+  <wsdl:message name="GetMovieResponse"><wsdl:part name="body" element="m:GetMovieResponse"/></wsdl:message>
+  <wsdl:message name="UpdateMovieRequest"><wsdl:part name="body" element="m:UpdateMovieRequest"/></wsdl:message>
+  <wsdl:message name="UpdateMovieResponse"><wsdl:part name="body" element="m:UpdateMovieResponse"/></wsdl:message>
+  <wsdl:message name="DeleteMovieRequest"><wsdl:part name="body" element="m:DeleteMovieRequest"/></wsdl:message>
+  <wsdl:message name="DeleteMovieResponse"><wsdl:part name="body" element="m:DeleteMovieResponse"/></wsdl:message>
+  <wsdl:message name="FilterMoviesRequest"><wsdl:part name="body" element="m:FilterMoviesRequest"/></wsdl:message>
+  <wsdl:message name="FilterMoviesResponse"><wsdl:part name="body" element="m:FilterMoviesResponse"/></wsdl:message>
+  <wsdl:message name="GetAverageBudgetRequest"><wsdl:part name="body" element="m:GetAverageBudgetRequest"/></wsdl:message>
+  <wsdl:message name="GetAverageBudgetResponse"><wsdl:part name="body" element="m:GetAverageBudgetResponse"/></wsdl:message>
+  <wsdl:message name="GetTotalOscarsRequest"><wsdl:part name="body" element="m:GetTotalOscarsRequest"/></wsdl:message>
+  <wsdl:message name="GetTotalOscarsResponse"><wsdl:part name="body" element="m:GetTotalOscarsResponse"/></wsdl:message>
+  <wsdl:message name="DeleteByMpaaRatingRequest"><wsdl:part name="body" element="m:DeleteByMpaaRatingRequest"/></wsdl:message>
+  <wsdl:message name="DeleteByMpaaRatingResponse"><wsdl:part name="body" element="m:DeleteByMpaaRatingResponse"/></wsdl:message>
+  <wsdl:message name="DeleteByScreenwriterRequest"><wsdl:part name="body" element="m:DeleteByScreenwriterRequest"/></wsdl:message>
+  <wsdl:message name="DeleteByScreenwriterResponse"><wsdl:part name="body" element="m:DeleteByScreenwriterResponse"/></wsdl:message>
+  <wsdl:message name="ExecuteOperationRequest"><wsdl:part name="body" element="m:ExecuteOperationRequest"/></wsdl:message>
+  <wsdl:message name="ExecuteOperationResponse"><wsdl:part name="body" element="m:ExecuteOperationResponse"/></wsdl:message>
+  <wsdl:portType name="MoviesPortType">
+    <wsdl:operation name="CreateMovie">
+      <wsdl:input message="m:CreateMovieRequest"/>
+      <wsdl:output message="m:CreateMovieResponse"/>
+      <wsdl:fault name="MoviesFault" message="m:MoviesFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetMovie">
+      <wsdl:input message="m:GetMovieRequest"/>
+      <wsdl:output message="m:GetMovieResponse"/>
+      <wsdl:fault name="MoviesFault" message="m:MoviesFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateMovie">
+      <wsdl:input message="m:UpdateMovieRequest"/>
+      <wsdl:output message="m:UpdateMovieResponse"/>
+      <wsdl:fault name="MoviesFault" message="m:MoviesFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="DeleteMovie">
+      <wsdl:input message="m:DeleteMovieRequest"/>
+      <wsdl:output message="m:DeleteMovieResponse"/>
+      <wsdl:fault name="MoviesFault" message="m:MoviesFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="FilterMovies">
+      <wsdl:input message="m:FilterMoviesRequest"/>
+      <wsdl:output message="m:FilterMoviesResponse"/>
+      <wsdl:fault name="MoviesFault" message="m:MoviesFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetAverageBudget">
+      <wsdl:input message="m:GetAverageBudgetRequest"/>
+      <wsdl:output message="m:GetAverageBudgetResponse"/>
+      <wsdl:fault name="MoviesFault" message="m:MoviesFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetTotalOscars">
+      <wsdl:input message="m:GetTotalOscarsRequest"/>
+      <wsdl:output message="m:GetTotalOscarsResponse"/>
+      <wsdl:fault name="MoviesFault" message="m:MoviesFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="DeleteByMpaaRating">
+      <wsdl:input message="m:DeleteByMpaaRatingRequest"/>
+      <wsdl:output message="m:DeleteByMpaaRatingResponse"/>
+      <wsdl:fault name="MoviesFault" message="m:MoviesFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="DeleteByScreenwriter">
+      <wsdl:input message="m:DeleteByScreenwriterRequest"/>
+      <wsdl:output message="m:DeleteByScreenwriterResponse"/>
+      <wsdl:fault name="MoviesFault" message="m:MoviesFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="ExecuteOperation">
+      <wsdl:input message="m:ExecuteOperationRequest"/>
+      <wsdl:output message="m:ExecuteOperationResponse"/>
+      <wsdl:fault name="MoviesFault" message="m:MoviesFault"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="MoviesSoapBinding" type="m:MoviesPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="CreateMovie">
+      <soap:operation soapAction="urn:soa:movies:v1/CreateMovie"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="MoviesFault"><soap:fault name="MoviesFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetMovie">
+      <soap:operation soapAction="urn:soa:movies:v1/GetMovie"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="MoviesFault"><soap:fault name="MoviesFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="UpdateMovie">
+      <soap:operation soapAction="urn:soa:movies:v1/UpdateMovie"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="MoviesFault"><soap:fault name="MoviesFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="DeleteMovie">
+      <soap:operation soapAction="urn:soa:movies:v1/DeleteMovie"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="MoviesFault"><soap:fault name="MoviesFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="FilterMovies">
+      <soap:operation soapAction="urn:soa:movies:v1/FilterMovies"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="MoviesFault"><soap:fault name="MoviesFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetAverageBudget">
+      <soap:operation soapAction="urn:soa:movies:v1/GetAverageBudget"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="MoviesFault"><soap:fault name="MoviesFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetTotalOscars">
+      <soap:operation soapAction="urn:soa:movies:v1/GetTotalOscars"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="MoviesFault"><soap:fault name="MoviesFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="DeleteByMpaaRating">
+      <soap:operation soapAction="urn:soa:movies:v1/DeleteByMpaaRating"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="MoviesFault"><soap:fault name="MoviesFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="DeleteByScreenwriter">
+      <soap:operation soapAction="urn:soa:movies:v1/DeleteByScreenwriter"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="MoviesFault"><soap:fault name="MoviesFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="ExecuteOperation">
+      <soap:operation soapAction="urn:soa:movies:v1/ExecuteOperation"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="MoviesFault"><soap:fault name="MoviesFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="MoviesService">
+    <wsdl:port name="MoviesSoapPort" binding="m:MoviesSoapBinding">
+      <soap:address location="/soap"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

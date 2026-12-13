@@ -2,18 +2,18 @@ movies:
   internal-token: ${MOVIES_INTERNAL_TOKEN}
   operation-timeout-ms: ${MOVIES_OPERATION_TIMEOUT_MS:5000}
 
-server:
-  port: 8181
-  ssl:
-    certificate: ${MOVIES_TLS_CERT:/run/secrets/movies.crt}
-    certificate-private-key: ${MOVIES_TLS_KEY:/run/secrets/movies.key}
-    enabled: true
-
 spring:
   application:
     name: movies-service
   config:
     import: configserver:${CONFIG_URL:http://config:8888}
+  webservices:
+    path: /soap
+    servlet:
+      init:
+        transformWsdlLocations: true
+  jta:
+    enabled: false
   transaction:
     default-timeout: 3s
   jpa:

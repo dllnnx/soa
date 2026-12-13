@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+    <http:listener-config name="REST">
+        <http:listener-connection host="0.0.0.0" port="8080"/>
+    </http:listener-config>
+    <http:request-config name="MoviesSoap" responseTimeout="6500">
+        <http:request-connection host="movies-transport" port="8081"/>
+    </http:request-config>
+
+    <flow name="health">
+        <http:listener config-ref="REST" path="/health" allowedMethods="GET"/>
+        <set-payload value="UP" mimeType="text/plain"/>
+    </flow>
+
+    <flow name="create-movie">
+        <http:listener config-ref="REST" path="/movies" allowedMethods="POST" outputMimeType="application/octet-stream">
+            <http:response statusCode="#[vars.status default 200]"/>
+        </http:listener>
+        <set-variable variableName="route" value='#[{operation: "CreateMovie", status: 201, bodyField: "movie"}]'/>
+        <flow-ref name="rest-to-movies-soap"/>
+    </flow>
+
+    <flow name="filter-movies">
+        <http:listener config-ref="REST" path="/movies/filter" allowedMethods="POST" outputMimeType="application/octet-stream">
+            <http:response statusCode="#[vars.status default 200]"/>
+        </http:listener>
+        <set-variable variableName="route" value='#[{operation: "FilterMovies", status: 200, bodyField: "filter",
+                params: {page: attributes.queryParams.page, size: attributes.queryParams.size, sort: attributes.queryParams.sort}}]'/>
+        <flow-ref name="rest-to-movies-soap"/>
+    </flow>
+
+    <flow name="get-average-budget">
+        <http:listener config-ref="REST" path="/movies/average-budget" allowedMethods="GET" outputMimeType="application/octet-stream">
+            <http:response statusCode="#[vars.status default 200]"/>
+        </http:listener>
+        <set-variable variableName="route" value='#[{operation: "GetAverageBudget", status: 200}]'/>
+        <flow-ref name="rest-to-movies-soap"/>
+    </flow>
+
+    <flow name="get-total-oscars">
+        <http:listener config-ref="REST" path="/movies/total-oscars" allowedMethods="GET" outputMimeType="application/octet-stream">
+            <http:response statusCode="#[vars.status default 200]"/>
+        </http:listener>
+        <set-variable variableName="route" value='#[{operation: "GetTotalOscars", status: 200}]'/>
+        <flow-ref name="rest-to-movies-soap"/>
+    </flow>
+
+    <flow name="delete-by-mpaa-rating">
+        <http:listener config-ref="REST" path="/movies/by-mpaa-rating" allowedMethods="DELETE" outputMimeType="application/octet-stream">
+            <http:response statusCode="#[vars.status default 200]"/>
+        </http:listener>
+        <set-variable variableName="route" value='#[{operation: "DeleteByMpaaRating", status: 200, params: {mpaaRating: attributes.queryParams."mpaa-rating"}}]'/>
+        <flow-ref name="rest-to-movies-soap"/>
+    </flow>
+
+    <flow name="delete-by-screenwriter">
+        <http:listener config-ref="REST" path="/movies/by-screenwriter" allowedMethods="DELETE" outputMimeType="application/octet-stream">
+            <http:response statusCode="#[vars.status default 200]"/>
+        </http:listener>
+        <set-variable variableName="route" value='#[{operation: "DeleteByScreenwriter", status: 204, params: {name: attributes.queryParams.name}}]'/>
+        <flow-ref name="rest-to-movies-soap"/>
+    </flow>
+
+    <flow name="get-movie">
+        <http:listener config-ref="REST" path="/movies/{movieId}" allowedMethods="GET" outputMimeType="application/octet-stream">
+            <http:response statusCode="#[vars.status default 200]"/>
+        </http:listener>
+        <set-variable variableName="route" value='#[{operation: "GetMovie", status: 200, params: {movieId: attributes.uriParams.movieId}}]'/>
+        <flow-ref name="rest-to-movies-soap"/>
+    </flow>
+
+    <flow name="update-movie">
+        <http:listener config-ref="REST" path="/movies/{movieId}" allowedMethods="PUT" outputMimeType="application/octet-stream">
+            <http:response statusCode="#[vars.status default 200]"/>
+        </http:listener>
+        <set-variable variableName="route" value='#[{operation: "UpdateMovie", status: 200, bodyField: "movie", params: {movieId: attributes.uriParams.movieId}}]'/>
+        <flow-ref name="rest-to-movies-soap"/>
+    </flow>
+
+    <flow name="delete-movie">
+        <http:listener config-ref="REST" path="/movies/{movieId}" allowedMethods="DELETE" outputMimeType="application/octet-stream">
+            <http:response statusCode="#[vars.status default 200]"/>
+        </http:listener>
+        <set-variable variableName="route" value='#[{operation: "DeleteMovie", status: 204, params: {movieId: attributes.uriParams.movieId}}]'/>
+        <flow-ref name="rest-to-movies-soap"/>
+    </flow>
+
+    <flow name="execute-operation">
+        <http:listener config-ref="REST" path="/internal/operations" allowedMethods="POST" outputMimeType="application/octet-stream">
+            <http:response statusCode="#[vars.status default 200]"/>
+        </http:listener>
+        <set-variable variableName="route" value='#[{operation: "ExecuteOperation", status: 200, bodyField: "operation"}]'/>
+        <flow-ref name="rest-to-movies-soap"/>
+    </flow>
+
+    <flow name="unknown-movies-route">
+        <http:listener config-ref="REST" path="/*">
+            <http:response statusCode="404"/>
+        </http:listener>
+        <set-payload value='#[%dw 2.0&#10;import restError from modules::Movies&#10;output application/json&#10;---&#10;restError(404, "INVALID_PARAMETER", "Маршрут не найден")]'/>
+    </flow>
+
+    <sub-flow name="rest-to-movies-soap">
+        <choice>
+            <when expression="#[vars.route.bodyField != null and sizeOf(payload as Binary) > 1048576]">
+                <set-variable variableName="status" value="#[413]"/>
+                <set-variable variableName="errorMessage" value="Тело запроса превышает 1 МБ"/>
+            </when>
+            <when expression='#[vars.route.bodyField != null and !(lower(attributes.headers."content-type" default "") startsWith "application/json")]'>
+                <set-variable variableName="status" value="#[415]"/>
+                <set-variable variableName="errorMessage" value="Content-Type должен быть application/json"/>
+            </when>
+        </choice>
+        <choice>
+            <when expression="#[vars.errorMessage != null]">
+                <set-payload value="#[%dw 2.0&#10;import restError from modules::Movies&#10;output application/json&#10;---&#10;restError(vars.status, &quot;INVALID_PARAMETER&quot;, vars.errorMessage)&#10;]"/>
+            </when>
+            <otherwise>
+                <flow-ref name="invoke-movies"/>
+            </otherwise>
+        </choice>
+    </sub-flow>
+
+    <sub-flow name="invoke-movies">
+        <set-variable variableName="token" value='#[attributes.headers."x-internal-token"]'/>
+        <try>
+            <set-payload value="#[%dw 2.0&#10;import soapRequest from modules::Movies&#10;output application/xml writeNilOnNull=true&#10;var requestBody = if (vars.route.bodyField != null) read(payload as Binary, &quot;application/json&quot;) else {}&#10;---&#10;soapRequest(vars.route, requestBody as Object)&#10;]"/>
+            <error-handler>
+                <on-error-continue type="EXPRESSION" logException="false">
+                    <set-variable variableName="status" value="#[400]"/>
+                    <set-payload value="#[%dw 2.0&#10;import restError from modules::Movies&#10;output application/json&#10;---&#10;restError(400, &quot;MALFORMED_JSON&quot;, &quot;Тело запроса содержит некорректный JSON или недопустимые значения полей&quot;)&#10;]"/>
+                </on-error-continue>
+            </error-handler>
+        </try>
+        <choice>
+            <when expression="#[vars.status == null]">
+                <try>
+                    <http:request config-ref="MoviesSoap" method="POST" path="/movies/soap" outputMimeType="application/octet-stream">
+                        <http:headers><![CDATA[#[{
+    "Content-Type": "text/xml; charset=UTF-8",
+    "SOAPAction": '"' ++ "urn:soa:movies:v1/" ++ vars.route.operation ++ '"',
+    ("X-Internal-Token": vars.token) if (vars.route.operation == "ExecuteOperation" and vars.token != null)
+}]]]></http:headers>
+                        <http:response-validator>
+                            <http:success-status-code-validator values="200,400,500"/>
+                        </http:response-validator>
+                    </http:request>
+                    <set-variable variableName="rest" value="#[%dw 2.0&#10;import restResponse from modules::Movies&#10;output application/java&#10;---&#10;restResponse(vars.route, read(payload as Binary, &quot;application/xml&quot;))&#10;]"/>
+                    <set-variable variableName="status" value="#[vars.rest.status]"/>
+                    <choice>
+                        <when expression="#[vars.status == 204]">
+                            <set-payload value="#[null]"/>
+                        </when>
+                        <otherwise>
+                            <set-payload value="#[output application/json --- vars.rest.body]"/>
+                        </otherwise>
+                    </choice>
+                    <error-handler>
+                        <on-error-continue type="ANY" logException="true">
+                            <set-variable variableName="status" value="#[502]"/>
+                            <set-payload value="#[%dw 2.0&#10;import restError from modules::Movies&#10;output application/json&#10;---&#10;restError(502, null, &quot;Ответ SOAP-сервиса не получен&quot;)&#10;]"/>
+                        </on-error-continue>
+                    </error-handler>
+                </try>
+            </when>
+        </choice>
+    </sub-flow>
+
+</mule>

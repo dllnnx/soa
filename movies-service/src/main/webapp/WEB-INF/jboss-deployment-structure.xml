@@ -1,0 +1,9 @@
+<jboss-deployment-structure xmlns="urn:jboss:deployment-structure:1.2">
+    <deployment>
+        <exclude-subsystems>
+            <subsystem name="jpa"/>
+            <subsystem name="logging"/>
+            <subsystem name="webservices"/>
+        </exclude-subsystems>
+    </deployment>
+</jboss-deployment-structure>

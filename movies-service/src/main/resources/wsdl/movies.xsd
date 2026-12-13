@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:m="urn:soa:movies:v1" targetNamespace="urn:soa:movies:v1" elementFormDefault="qualified">
+  <xs:simpleType name="MovieGenre">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="WESTERN"/>
+      <xs:enumeration value="ADVENTURE"/>
+      <xs:enumeration value="TRAGEDY"/>
+      <xs:enumeration value="SCIENCE_FICTION"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="MpaaRating">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="G"/>
+      <xs:enumeration value="PG"/>
+      <xs:enumeration value="PG_13"/>
+      <xs:enumeration value="R"/>
+      <xs:enumeration value="NC_17"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="EyeColor">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="GREEN"/>
+      <xs:enumeration value="RED"/>
+      <xs:enumeration value="BLUE"/>
+      <xs:enumeration value="YELLOW"/>
+      <xs:enumeration value="BROWN"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="HairColor">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="GREEN"/>
+      <xs:enumeration value="RED"/>
+      <xs:enumeration value="BLACK"/>
+      <xs:enumeration value="YELLOW"/>
+      <xs:enumeration value="ORANGE"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Country">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="UNITED_KINGDOM"/>
+      <xs:enumeration value="SOUTH_KOREA"/>
+      <xs:enumeration value="JAPAN"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="Coordinates">
+    <xs:all>
+      <xs:element name="x" type="xs:double"/>
+      <xs:element name="y" type="xs:double"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="Location">
+    <xs:all>
+      <xs:element name="x" type="xs:float"/>
+      <xs:element name="y" type="xs:int"/>
+      <xs:element name="z" type="xs:long"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="Person">
+    <xs:all>
+      <xs:element name="name" type="xs:string"/>
+      <xs:element name="height" type="xs:double"/>
+      <xs:element name="eyeColor" type="m:EyeColor"/>
+      <xs:element name="hairColor" type="m:HairColor" minOccurs="0" nillable="true"/>
+      <xs:element name="nationality" type="m:Country"/>
+      <xs:element name="location" type="m:Location"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="CoordinatesFilter">
+    <xs:all>
+      <xs:element name="xFrom" type="xs:double" minOccurs="0"/>
+      <xs:element name="xTo" type="xs:double" minOccurs="0"/>
+      <xs:element name="yFrom" type="xs:double" minOccurs="0"/>
+      <xs:element name="yTo" type="xs:double" minOccurs="0"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="LocationFilter">
+    <xs:all>
+      <xs:element name="xFrom" type="xs:float" minOccurs="0"/>
+      <xs:element name="xTo" type="xs:float" minOccurs="0"/>
+      <xs:element name="yFrom" type="xs:int" minOccurs="0"/>
+      <xs:element name="yTo" type="xs:int" minOccurs="0"/>
+      <xs:element name="zFrom" type="xs:long" minOccurs="0"/>
+      <xs:element name="zTo" type="xs:long" minOccurs="0"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="PersonFilter">
+    <xs:all>
+      <xs:element name="name" type="xs:string" minOccurs="0"/>
+      <xs:element name="heightFrom" type="xs:double" minOccurs="0"/>
+      <xs:element name="heightTo" type="xs:double" minOccurs="0"/>
+      <xs:element name="eyeColor" type="m:EyeColor" minOccurs="0"/>
+      <xs:element name="hairColor" type="m:HairColor" minOccurs="0"/>
+      <xs:element name="nationality" type="m:Country" minOccurs="0"/>
+      <xs:element name="location" type="m:LocationFilter" minOccurs="0"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="MovieFilter">
+    <xs:all>
+      <xs:element name="ids" type="m:IdsList" minOccurs="0"/>
+      <xs:element name="name" type="xs:string" minOccurs="0"/>
+      <xs:element name="coordinates" type="m:CoordinatesFilter" minOccurs="0"/>
+      <xs:element name="creationDateBefore" type="xs:dateTime" minOccurs="0"/>
+      <xs:element name="creationDateAfter" type="xs:dateTime" minOccurs="0"/>
+      <xs:element name="oscarsCountFrom" type="xs:long" minOccurs="0"/>
+      <xs:element name="oscarsCountTo" type="xs:long" minOccurs="0"/>
+      <xs:element name="budgetFrom" type="xs:int" minOccurs="0"/>
+      <xs:element name="budgetTo" type="xs:int" minOccurs="0"/>
+      <xs:element name="genres" type="m:GenresList" minOccurs="0"/>
+      <xs:element name="mpaaRating" type="m:MpaaRating" minOccurs="0"/>
+      <xs:element name="screenwriter" type="m:PersonFilter" minOccurs="0"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="MovieInput">
+    <xs:all>
+      <xs:element name="name" type="xs:string"/>
+      <xs:element name="coordinates" type="m:Coordinates"/>
+      <xs:element name="oscarsCount" type="xs:long"/>
+      <xs:element name="budget" type="xs:int" minOccurs="0" nillable="true"/>
+      <xs:element name="genre" type="m:MovieGenre"/>
+      <xs:element name="mpaaRating" type="m:MpaaRating"/>
+      <xs:element name="screenwriter" type="m:Person" minOccurs="0" nillable="true"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="Movie">
+    <xs:all>
+      <xs:element name="id" type="xs:int"/>
+      <xs:element name="name" type="xs:string"/>
+      <xs:element name="coordinates" type="m:Coordinates"/>
+      <xs:element name="creationDate" type="xs:dateTime"/>
+      <xs:element name="oscarsCount" type="xs:long"/>
+      <xs:element name="budget" type="xs:int" minOccurs="0" nillable="true"/>
+      <xs:element name="genre" type="m:MovieGenre"/>
+      <xs:element name="mpaaRating" type="m:MpaaRating"/>
+      <xs:element name="screenwriter" type="m:Person" minOccurs="0" nillable="true"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="MoviePage">
+    <xs:all>
+      <xs:element name="page" type="xs:int"/>
+      <xs:element name="size" type="xs:int"/>
+      <xs:element name="totalElements" type="xs:long"/>
+      <xs:element name="totalPages" type="xs:int"/>
+      <xs:element name="content" type="m:ContentList"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="DeleteResult">
+    <xs:all>
+      <xs:element name="deletedCount" type="xs:long"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="AverageBudget">
+    <xs:all>
+      <xs:element name="averageBudget" type="xs:double"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="TotalOscars">
+    <xs:all>
+      <xs:element name="totalOscars" type="xs:string"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="FieldError">
+    <xs:all>
+      <xs:element name="field" type="xs:string"/>
+      <xs:element name="message" type="xs:string"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="IdsList">
+    <xs:sequence>
+      <xs:element name="item" type="xs:int" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="GenresList">
+    <xs:sequence>
+      <xs:element name="item" type="m:MovieGenre" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="ContentList">
+    <xs:sequence>
+      <xs:element name="item" type="m:Movie" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="DetailsList">
+    <xs:sequence>
+      <xs:element name="item" type="m:FieldError" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="OperationType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="REWARD_R"/>
+      <xs:enumeration value="RESET_BY_GENRE"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="OperationStatus">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="COMPLETED"/>
+      <xs:enumeration value="FAILED"/>
+      <xs:enumeration value="PENDING"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="OperationArguments">
+    <xs:all>
+      <xs:element name="genre" type="m:MovieGenre" minOccurs="0"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:complexType name="OperationResult">
+    <xs:all>
+      <xs:element name="jobId" type="xs:string"/>
+      <xs:element name="status" type="m:OperationStatus"/>
+      <xs:element name="updatedCount" type="xs:long" minOccurs="0" nillable="true"/>
+      <xs:element name="errorCode" type="xs:string" minOccurs="0" nillable="true"/>
+      <xs:element name="errorMessage" type="xs:string" minOccurs="0" nillable="true"/>
+      <xs:element name="retryable" type="xs:boolean"/>
+    </xs:all>
+  </xs:complexType>
+  <xs:element name="MoviesFault">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="timestamp" type="xs:dateTime"/>
+          <xs:element name="status" type="xs:int"/>
+          <xs:element name="code" type="xs:string" minOccurs="0" nillable="true"/>
+          <xs:element name="message" type="xs:string"/>
+          <xs:element name="details" type="m:DetailsList" minOccurs="0" nillable="true"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateMovieRequest">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="movie" type="m:MovieInput"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="CreateMovieResponse">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="result" type="m:Movie"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetMovieRequest">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="movieId" type="xs:int"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetMovieResponse">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="result" type="m:Movie"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="UpdateMovieRequest">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="movieId" type="xs:int"/>
+          <xs:element name="movie" type="m:MovieInput"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="UpdateMovieResponse">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="result" type="m:Movie"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DeleteMovieRequest">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="movieId" type="xs:int"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DeleteMovieResponse">
+    <xs:complexType>
+      <xs:all>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="FilterMoviesRequest">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="filter" type="m:MovieFilter"/>
+          <xs:element name="page" type="xs:int" minOccurs="0"/>
+          <xs:element name="size" type="xs:int" minOccurs="0"/>
+          <xs:element name="sort" type="xs:string" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="FilterMoviesResponse">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="result" type="m:MoviePage"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetAverageBudgetRequest">
+    <xs:complexType>
+      <xs:all>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetAverageBudgetResponse">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="result" type="m:AverageBudget"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetTotalOscarsRequest">
+    <xs:complexType>
+      <xs:all>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="GetTotalOscarsResponse">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="result" type="m:TotalOscars"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DeleteByMpaaRatingRequest">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="mpaaRating" type="m:MpaaRating"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DeleteByMpaaRatingResponse">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="result" type="m:DeleteResult"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DeleteByScreenwriterRequest">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="name" type="xs:string"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="DeleteByScreenwriterResponse">
+    <xs:complexType>
+      <xs:all>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ExecuteOperationRequest">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="jobId" type="xs:string"/>
+          <xs:element name="type" type="m:OperationType"/>
+          <xs:element name="arguments" type="m:OperationArguments" minOccurs="0"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="ExecuteOperationResponse">
+    <xs:complexType>
+      <xs:all>
+          <xs:element name="result" type="m:OperationResult"/>
+      </xs:all>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+    <http:request-config name="Eureka" responseTimeout="3000">
+        <http:request-connection host="eureka" port="8761"/>
+    </http:request-config>
+
+    <flow name="eureka-registration">
+        <scheduler disallowConcurrentExecution="true">
+            <scheduling-strategy>
+                <fixed-frequency frequency="15" timeUnit="SECONDS"/>
+            </scheduling-strategy>
+        </scheduler>
+        <http:request config-ref="Eureka" method="PUT" path="/eureka/apps/MOVIES-SERVICE/movies-service:mule:8443">
+            <http:response-validator>
+                <http:success-status-code-validator values="200,404"/>
+            </http:response-validator>
+        </http:request>
+        <choice>
+            <when expression="#[attributes.statusCode == 404]">
+                <set-payload value="#[output application/json --- readUrl('classpath://eureka/movies-instance.json', 'application/json')]"/>
+                <http:request config-ref="Eureka" method="POST" path="/eureka/apps/MOVIES-SERVICE"/>
+            </when>
+        </choice>
+    </flow>
+</mule>

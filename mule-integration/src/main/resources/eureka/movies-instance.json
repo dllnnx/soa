@@ -1,0 +1,16 @@
+{
+  "instance": {
+    "instanceId": "movies-service:mule:8443",
+    "hostName": "mule.movies.soa.internal",
+    "app": "MOVIES-SERVICE",
+    "ipAddr": "mule.movies.soa.internal",
+    "vipAddress": "movies-service",
+    "secureVipAddress": "movies-service",
+    "status": "UP",
+    "port": {"$": 8080, "@enabled": false},
+    "securePort": {"$": 8443, "@enabled": true},
+    "healthCheckUrl": "https://mule.movies.soa.internal:8443/health",
+    "dataCenterInfo": {"@class": "com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo", "name": "MyOwn"},
+    "leaseInfo": {"renewalIntervalInSecs": 15, "durationInSecs": 45}
+  }
+}

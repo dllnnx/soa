@@ -19,13 +19,13 @@ public class SuccessfulRequestLoggingFilter extends OncePerRequestFilter {
 
     private final String instanceName;
 
-    public SuccessfulRequestLoggingFilter(@Value("${eureka.instance.hostname}") String instanceName) {
+    public SuccessfulRequestLoggingFilter(@Value("${HOSTNAME:movies-soap}") String instanceName) {
         this.instanceName = instanceName;
     }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
+        String path = request.getRequestURI().substring(request.getContextPath().length());
         return path.equals("/actuator") || path.startsWith("/actuator/");
     }
 

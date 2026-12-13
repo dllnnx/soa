@@ -94,34 +94,25 @@ services:
       start_period: 30s
 
   movies-1: &movies
-    build: &movies-build
+    build:
       context: ..
       dockerfile: deploy/movies/Dockerfile
     image: soa/movies-service
-    environment: &movies-env
-      EUREKA_INSTANCE_HOSTNAME: movies-1.movies.soa.internal
+    environment:
       MOVIES_INTERNAL_TOKEN: ${MOVIES_INTERNAL_TOKEN:-soa-local-internal-token}
       MOVIES_OPERATION_TIMEOUT_MS: ${MOVIES_OPERATION_TIMEOUT_MS:-5000}
       MOVIES_DB_URL: jdbc:postgresql://postgres:5432/movies
       MOVIES_DB_USER: movies
       MOVIES_DB_PASSWORD: movies
-    networks:
-      default:
-        aliases:
-          - movies-1.movies.soa.internal
-    volumes: &movies-volumes
-      - ./certs/out/movies-wildcard.crt:/run/secrets/movies.crt:ro
-      - ./certs/out/movies-wildcard.key:/run/secrets/movies.key:ro
-    healthcheck: &movies-healthcheck
-      test: ["CMD", "wget", "-q", "--no-check-certificate", "-O", "/dev/null", "https://127.0.0.1:8181/actuator/health/readiness"]
+      JAVA_OPTS: "-Xms64m -Xmx256m -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/movies/actuator/health/readiness"]
       interval: 5s
       timeout: 3s
       retries: 30
       start_period: 30s
-    depends_on: &movies-depends
+    depends_on:
       config:
-        condition: service_healthy
-      eureka:
         condition: service_healthy
       postgres:
         condition: service_healthy
@@ -131,24 +122,50 @@ services:
   movies-2:
     <<: *movies
     container_name: movies-2
-    environment:
-      <<: *movies-env
-      EUREKA_INSTANCE_HOSTNAME: movies-2.movies.soa.internal
-    networks:
-      default:
-        aliases:
-          - movies-2.movies.soa.internal
 
   movies-3:
     <<: *movies
     container_name: movies-3
-    environment:
-      <<: *movies-env
-      EUREKA_INSTANCE_HOSTNAME: movies-3.movies.soa.internal
+
+  mule:
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: deploy/mule/Dockerfile
+    image: soa/movies-mule
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 40s
+    depends_on:
+      eureka:
+        condition: service_healthy
+
+  movies-transport:
+    image: haproxy:3.0-alpine
+    user: "0:0"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        umask 077
+        cat /run/secrets/movies.crt /run/secrets/movies.key > /tmp/movies.pem
+        exec haproxy -W -db -f /usr/local/etc/haproxy/haproxy.cfg
+    volumes:
+      - ./mule/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./certs/out/movies-wildcard.crt:/run/secrets/movies.crt:ro
+      - ./certs/out/movies-wildcard.key:/run/secrets/movies.key:ro
     networks:
       default:
         aliases:
-          - movies-3.movies.soa.internal
+          - mule.movies.soa.internal
+    depends_on:
+      mule:
+        condition: service_healthy
+      movies-1:
+        condition: service_healthy
 
   gateway:
     build:
@@ -196,7 +213,7 @@ services:
         condition: service_healthy
       eureka:
         condition: service_healthy
-      movies-1:
+      movies-transport:
         condition: service_started
       oscars-postgres:
         condition: service_healthy
