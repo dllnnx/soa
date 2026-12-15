@@ -19,6 +19,5 @@ export function saveJobs(jobs: OscarJob[]): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
   } catch {
-    // Storage can be disabled or full; the current session must remain usable.
   }
 }

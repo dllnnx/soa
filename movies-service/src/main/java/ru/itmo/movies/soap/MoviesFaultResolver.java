@@ -1,15 +1,16 @@
 package ru.itmo.movies.soap;
 
-import java.util.Locale;
-
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Locale;
 
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.ws.soap.SoapFault;
 import org.springframework.ws.soap.server.endpoint.AbstractSoapFaultDefinitionExceptionResolver;
@@ -35,7 +36,8 @@ class MoviesFaultResolver extends AbstractSoapFaultDefinitionExceptionResolver {
     protected SoapFaultDefinition getFaultDefinition(Object endpoint, Exception exception) {
         var fault = new SoapFaultDefinition();
         if (exception instanceof ApiException api) {
-            fault.setFaultCode(api.getStatus() < 500 ? SoapFaultDefinition.CLIENT : SoapFaultDefinition.SERVER);
+            var status = HttpStatusCode.valueOf(api.getStatus());
+            fault.setFaultCode(status.is4xxClientError() ? SoapFaultDefinition.CLIENT : SoapFaultDefinition.SERVER);
             fault.setFaultStringOrReason(api.getMessage());
         } else {
             log.error("Unhandled Movies SOAP operation failure", exception);
@@ -51,7 +53,7 @@ class MoviesFaultResolver extends AbstractSoapFaultDefinitionExceptionResolver {
         var detail = new MoviesFault();
         detail.setTimestamp(OffsetDateTime.now(ZoneOffset.UTC));
         detail.setMessage(fault.getFaultStringOrReason());
-        detail.setStatus(500);
+        detail.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
         if (exception instanceof ApiException api) {
             detail.setStatus(api.getStatus());
             detail.setCode(api.getCode().name());

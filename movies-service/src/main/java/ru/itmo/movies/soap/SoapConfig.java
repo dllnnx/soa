@@ -38,7 +38,6 @@ class SoapConfig implements WsConfigurer {
         var validator = new PayloadValidatingInterceptor() {
             @Override
             protected boolean handleRequestValidationErrors(MessageContext context, SAXParseException[] errors) {
-                // Xerces reports a facet violation followed by a generic element error.
                 for (var error : errors) {
                     var message = error.getMessage();
                     if (message.startsWith("cvc-minInclusive") || message.startsWith("cvc-minExclusive")
