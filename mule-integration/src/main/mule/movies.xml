@@ -8,7 +8,7 @@
     <http:listener-config name="REST">
         <http:listener-connection host="0.0.0.0" port="8080"/>
     </http:listener-config>
-    <http:request-config name="MoviesSoap" responseTimeout="6500">
+    <http:request-config name="MoviesSoap" responseTimeout="8000">
         <http:request-connection host="movies-transport" port="8081"/>
     </http:request-config>
 
@@ -106,27 +106,6 @@
     </flow>
 
     <sub-flow name="rest-to-movies-soap">
-        <choice>
-            <when expression="#[vars.route.bodyField != null and sizeOf(payload as Binary) > 1048576]">
-                <set-variable variableName="status" value="#[413]"/>
-                <set-variable variableName="errorMessage" value="Тело запроса превышает 1 МБ"/>
-            </when>
-            <when expression='#[vars.route.bodyField != null and !(lower(attributes.headers."content-type" default "") startsWith "application/json")]'>
-                <set-variable variableName="status" value="#[415]"/>
-                <set-variable variableName="errorMessage" value="Content-Type должен быть application/json"/>
-            </when>
-        </choice>
-        <choice>
-            <when expression="#[vars.errorMessage != null]">
-                <set-payload value="#[%dw 2.0&#10;import restError from modules::Movies&#10;output application/json&#10;---&#10;restError(vars.status, &quot;INVALID_PARAMETER&quot;, vars.errorMessage)&#10;]"/>
-            </when>
-            <otherwise>
-                <flow-ref name="invoke-movies"/>
-            </otherwise>
-        </choice>
-    </sub-flow>
-
-    <sub-flow name="invoke-movies">
         <set-variable variableName="token" value='#[attributes.headers."x-internal-token"]'/>
         <try>
             <set-payload value="#[%dw 2.0&#10;import soapRequest from modules::Movies&#10;output application/xml writeNilOnNull=true&#10;var requestBody = if (vars.route.bodyField != null) read(payload as Binary, &quot;application/json&quot;) else {}&#10;---&#10;soapRequest(vars.route, requestBody as Object)&#10;]"/>

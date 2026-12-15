@@ -29,22 +29,22 @@ public final class MovieSpecifications {
     private static List<Predicate> predicates(MovieFilter filter, Root<MovieEntity> root, CriteriaBuilder builder) {
         List<Predicate> predicates = new ArrayList<>();
 
-        if (filter.getIds() != null && !filter.getIds().isEmpty()) {
-            predicates.add(root.get("id").in(filter.getIds().stream().map(Integer::longValue).toList()));
+        if (filter.getIds() != null && !filter.getIds().getItem().isEmpty()) {
+            predicates.add(root.get("id").in(filter.getIds().getItem().stream().map(Integer::longValue).toList()));
         }
         if (notBlank(filter.getName())) predicates.add(like(builder, root.get("name"), filter.getName()));
 
         CoordinatesFilter coordinates = filter.getCoordinates();
         if (coordinates != null) {
-            range(predicates, builder, root.get("coordinateX"), coordinates.getxFrom(), coordinates.getxTo());
-            range(predicates, builder, root.get("coordinateY"), coordinates.getyFrom(), coordinates.getyTo());
+            range(predicates, builder, root.get("coordinateX"), coordinates.getXFrom(), coordinates.getXTo());
+            range(predicates, builder, root.get("coordinateY"), coordinates.getYFrom(), coordinates.getYTo());
         }
         lt(predicates, builder, root.get("creationDate"), filter.getCreationDateBefore());
         gt(predicates, builder, root.get("creationDate"), filter.getCreationDateAfter());
         range(predicates, builder, root.get("oscarsCount"), filter.getOscarsCountFrom(), filter.getOscarsCountTo());
         range(predicates, builder, root.get("budget"), filter.getBudgetFrom(), filter.getBudgetTo());
-        if (filter.getGenres() != null && !filter.getGenres().isEmpty()) {
-            predicates.add(root.get("genre").in(filter.getGenres()));
+        if (filter.getGenres() != null && !filter.getGenres().getItem().isEmpty()) {
+            predicates.add(root.get("genre").in(filter.getGenres().getItem()));
         }
         eq(predicates, builder, root, "mpaaRating", filter.getMpaaRating());
 
@@ -60,9 +60,9 @@ public final class MovieSpecifications {
             eq(predicates, builder, root, "screenwriterNationality", screenwriter.getNationality());
             var location = screenwriter.getLocation();
             if (location != null) {
-                range(predicates, builder, root.get("screenwriterLocationX"), location.getxFrom(), location.getxTo());
-                range(predicates, builder, root.get("screenwriterLocationY"), location.getyFrom(), location.getyTo());
-                range(predicates, builder, root.get("screenwriterLocationZ"), location.getzFrom(), location.getzTo());
+                range(predicates, builder, root.get("screenwriterLocationX"), location.getXFrom(), location.getXTo());
+                range(predicates, builder, root.get("screenwriterLocationY"), location.getYFrom(), location.getYTo());
+                range(predicates, builder, root.get("screenwriterLocationZ"), location.getZFrom(), location.getZTo());
             }
         }
 

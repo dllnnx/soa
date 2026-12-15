@@ -1,5 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:m="urn:soa:movies:v1" targetNamespace="urn:soa:movies:v1" elementFormDefault="qualified">
+  <xs:simpleType name="Name">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-zA-Zа-яА-ЯЁё0-9 .,:!?()&amp;-]{1,255}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="PositiveInt">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="OscarCount">
+    <xs:restriction base="xs:long">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="PageIndex">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="100000"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="PageSize">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="1"/>
+      <xs:maxInclusive value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Height">
+    <xs:restriction base="xs:double">
+      <xs:minExclusive value="0"/>
+      <xs:maxInclusive value="1.7976931348623157E308"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="CoordinateX">
+    <xs:restriction base="xs:double">
+      <xs:minExclusive value="-130"/>
+      <xs:maxInclusive value="1.7976931348623157E308"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="CoordinateY">
+    <xs:restriction base="xs:double">
+      <xs:minInclusive value="-1.7976931348623157E308"/>
+      <xs:maxInclusive value="388"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Timestamp">
+    <xs:restriction base="xs:dateTime">
+      <xs:pattern value="[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]{1,9})?(Z|[+\-][0-9]{2}:[0-9]{2})"/>
+    </xs:restriction>
+  </xs:simpleType>
   <xs:simpleType name="MovieGenre">
     <xs:restriction base="xs:string">
       <xs:enumeration value="WESTERN"/>
@@ -44,8 +94,8 @@
   </xs:simpleType>
   <xs:complexType name="Coordinates">
     <xs:all>
-      <xs:element name="x" type="xs:double"/>
-      <xs:element name="y" type="xs:double"/>
+      <xs:element name="x" type="m:CoordinateX"/>
+      <xs:element name="y" type="m:CoordinateY"/>
     </xs:all>
   </xs:complexType>
   <xs:complexType name="Location">
@@ -57,8 +107,8 @@
   </xs:complexType>
   <xs:complexType name="Person">
     <xs:all>
-      <xs:element name="name" type="xs:string"/>
-      <xs:element name="height" type="xs:double"/>
+      <xs:element name="name" type="m:Name"/>
+      <xs:element name="height" type="m:Height"/>
       <xs:element name="eyeColor" type="m:EyeColor"/>
       <xs:element name="hairColor" type="m:HairColor" minOccurs="0" nillable="true"/>
       <xs:element name="nationality" type="m:Country"/>
@@ -67,10 +117,10 @@
   </xs:complexType>
   <xs:complexType name="CoordinatesFilter">
     <xs:all>
-      <xs:element name="xFrom" type="xs:double" minOccurs="0"/>
+      <xs:element name="xFrom" type="m:CoordinateX" minOccurs="0"/>
       <xs:element name="xTo" type="xs:double" minOccurs="0"/>
       <xs:element name="yFrom" type="xs:double" minOccurs="0"/>
-      <xs:element name="yTo" type="xs:double" minOccurs="0"/>
+      <xs:element name="yTo" type="m:CoordinateY" minOccurs="0"/>
     </xs:all>
   </xs:complexType>
   <xs:complexType name="LocationFilter">
@@ -85,8 +135,8 @@
   </xs:complexType>
   <xs:complexType name="PersonFilter">
     <xs:all>
-      <xs:element name="name" type="xs:string" minOccurs="0"/>
-      <xs:element name="heightFrom" type="xs:double" minOccurs="0"/>
+      <xs:element name="name" type="m:Name" minOccurs="0"/>
+      <xs:element name="heightFrom" type="m:Height" minOccurs="0"/>
       <xs:element name="heightTo" type="xs:double" minOccurs="0"/>
       <xs:element name="eyeColor" type="m:EyeColor" minOccurs="0"/>
       <xs:element name="hairColor" type="m:HairColor" minOccurs="0"/>
@@ -97,14 +147,14 @@
   <xs:complexType name="MovieFilter">
     <xs:all>
       <xs:element name="ids" type="m:IdsList" minOccurs="0"/>
-      <xs:element name="name" type="xs:string" minOccurs="0"/>
+      <xs:element name="name" type="m:Name" minOccurs="0"/>
       <xs:element name="coordinates" type="m:CoordinatesFilter" minOccurs="0"/>
-      <xs:element name="creationDateBefore" type="xs:dateTime" minOccurs="0"/>
-      <xs:element name="creationDateAfter" type="xs:dateTime" minOccurs="0"/>
-      <xs:element name="oscarsCountFrom" type="xs:long" minOccurs="0"/>
-      <xs:element name="oscarsCountTo" type="xs:long" minOccurs="0"/>
-      <xs:element name="budgetFrom" type="xs:int" minOccurs="0"/>
-      <xs:element name="budgetTo" type="xs:int" minOccurs="0"/>
+      <xs:element name="creationDateBefore" type="m:Timestamp" minOccurs="0"/>
+      <xs:element name="creationDateAfter" type="m:Timestamp" minOccurs="0"/>
+      <xs:element name="oscarsCountFrom" type="m:OscarCount" minOccurs="0"/>
+      <xs:element name="oscarsCountTo" type="m:OscarCount" minOccurs="0"/>
+      <xs:element name="budgetFrom" type="m:PositiveInt" minOccurs="0"/>
+      <xs:element name="budgetTo" type="m:PositiveInt" minOccurs="0"/>
       <xs:element name="genres" type="m:GenresList" minOccurs="0"/>
       <xs:element name="mpaaRating" type="m:MpaaRating" minOccurs="0"/>
       <xs:element name="screenwriter" type="m:PersonFilter" minOccurs="0"/>
@@ -112,10 +162,10 @@
   </xs:complexType>
   <xs:complexType name="MovieInput">
     <xs:all>
-      <xs:element name="name" type="xs:string"/>
+      <xs:element name="name" type="m:Name"/>
       <xs:element name="coordinates" type="m:Coordinates"/>
-      <xs:element name="oscarsCount" type="xs:long"/>
-      <xs:element name="budget" type="xs:int" minOccurs="0" nillable="true"/>
+      <xs:element name="oscarsCount" type="m:OscarCount"/>
+      <xs:element name="budget" type="m:PositiveInt" minOccurs="0" nillable="true"/>
       <xs:element name="genre" type="m:MovieGenre"/>
       <xs:element name="mpaaRating" type="m:MpaaRating"/>
       <xs:element name="screenwriter" type="m:Person" minOccurs="0" nillable="true"/>
@@ -124,11 +174,11 @@
   <xs:complexType name="Movie">
     <xs:all>
       <xs:element name="id" type="xs:int"/>
-      <xs:element name="name" type="xs:string"/>
+      <xs:element name="name" type="m:Name"/>
       <xs:element name="coordinates" type="m:Coordinates"/>
       <xs:element name="creationDate" type="xs:dateTime"/>
-      <xs:element name="oscarsCount" type="xs:long"/>
-      <xs:element name="budget" type="xs:int" minOccurs="0" nillable="true"/>
+      <xs:element name="oscarsCount" type="m:OscarCount"/>
+      <xs:element name="budget" type="m:PositiveInt" minOccurs="0" nillable="true"/>
       <xs:element name="genre" type="m:MovieGenre"/>
       <xs:element name="mpaaRating" type="m:MpaaRating"/>
       <xs:element name="screenwriter" type="m:Person" minOccurs="0" nillable="true"/>
@@ -136,8 +186,8 @@
   </xs:complexType>
   <xs:complexType name="MoviePage">
     <xs:all>
-      <xs:element name="page" type="xs:int"/>
-      <xs:element name="size" type="xs:int"/>
+      <xs:element name="page" type="m:PageIndex"/>
+      <xs:element name="size" type="m:PageSize"/>
       <xs:element name="totalElements" type="xs:long"/>
       <xs:element name="totalPages" type="xs:int"/>
       <xs:element name="content" type="m:ContentList"/>
@@ -166,7 +216,7 @@
   </xs:complexType>
   <xs:complexType name="IdsList">
     <xs:sequence>
-      <xs:element name="item" type="xs:int" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="item" type="m:PositiveInt" minOccurs="0" maxOccurs="unbounded"/>
     </xs:sequence>
   </xs:complexType>
   <xs:complexType name="GenresList">
@@ -240,7 +290,7 @@
   <xs:element name="GetMovieRequest">
     <xs:complexType>
       <xs:all>
-          <xs:element name="movieId" type="xs:int"/>
+          <xs:element name="movieId" type="m:PositiveInt"/>
       </xs:all>
     </xs:complexType>
   </xs:element>
@@ -254,7 +304,7 @@
   <xs:element name="UpdateMovieRequest">
     <xs:complexType>
       <xs:all>
-          <xs:element name="movieId" type="xs:int"/>
+          <xs:element name="movieId" type="m:PositiveInt"/>
           <xs:element name="movie" type="m:MovieInput"/>
       </xs:all>
     </xs:complexType>
@@ -269,7 +319,7 @@
   <xs:element name="DeleteMovieRequest">
     <xs:complexType>
       <xs:all>
-          <xs:element name="movieId" type="xs:int"/>
+          <xs:element name="movieId" type="m:PositiveInt"/>
       </xs:all>
     </xs:complexType>
   </xs:element>
@@ -283,8 +333,8 @@
     <xs:complexType>
       <xs:all>
           <xs:element name="filter" type="m:MovieFilter"/>
-          <xs:element name="page" type="xs:int" minOccurs="0"/>
-          <xs:element name="size" type="xs:int" minOccurs="0"/>
+          <xs:element name="page" type="m:PageIndex" minOccurs="0"/>
+          <xs:element name="size" type="m:PageSize" minOccurs="0"/>
           <xs:element name="sort" type="xs:string" minOccurs="0"/>
       </xs:all>
     </xs:complexType>
@@ -339,7 +389,7 @@
   <xs:element name="DeleteByScreenwriterRequest">
     <xs:complexType>
       <xs:all>
-          <xs:element name="name" type="xs:string"/>
+          <xs:element name="name" type="m:Name"/>
       </xs:all>
     </xs:complexType>
   </xs:element>

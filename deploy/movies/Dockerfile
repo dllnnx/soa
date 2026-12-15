@@ -1,6 +1,6 @@
 FROM maven:3.9.9-eclipse-temurin-17 AS build
 WORKDIR /build
-COPY pom.xml moviesApi.yaml ./
+COPY pom.xml ./
 COPY movies-service/pom.xml movies-service/pom.xml
 COPY movies-service/src movies-service/src
 RUN mvn -B -f movies-service/pom.xml package

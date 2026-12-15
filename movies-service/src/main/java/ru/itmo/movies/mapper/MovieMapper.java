@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 import ru.itmo.movies.model.Coordinates;
-import ru.itmo.movies.model.HairColor;
+import ru.itmo.movies.model.ContentList;
 import ru.itmo.movies.model.Location;
 import ru.itmo.movies.model.Movie;
 import ru.itmo.movies.model.MovieInput;
@@ -58,7 +58,9 @@ public class MovieMapper {
         result.setSize(size);
         result.setTotalElements(totalElements);
         result.setTotalPages((int) Math.ceil(totalElements / (double) size));
-        result.setContent(entities.stream().map(this::toModel).toList());
+        var content = new ContentList();
+        entities.stream().map(this::toModel).forEach(content.getItem()::add);
+        result.setContent(content);
         return result;
     }
 
@@ -77,8 +79,7 @@ public class MovieMapper {
         entity.setScreenwriterName(person.getName());
         entity.setScreenwriterHeight(person.getHeight());
         entity.setScreenwriterEyeColor(person.getEyeColor());
-        entity.setScreenwriterHairColor(person.getHairColor() == null ? null
-                : HairColor.valueOf(person.getHairColor().name()));
+        entity.setScreenwriterHairColor(person.getHairColor());
         entity.setScreenwriterNationality(person.getNationality());
         entity.setScreenwriterLocationX(person.getLocation().getX());
         entity.setScreenwriterLocationY(person.getLocation().getY());
@@ -93,8 +94,7 @@ public class MovieMapper {
         person.setName(entity.getScreenwriterName());
         person.setHeight(entity.getScreenwriterHeight());
         person.setEyeColor(entity.getScreenwriterEyeColor());
-        person.setHairColor(entity.getScreenwriterHairColor() == null ? null
-                : Person.HairColorEnum.valueOf(entity.getScreenwriterHairColor().name()));
+        person.setHairColor(entity.getScreenwriterHairColor());
         person.setNationality(entity.getScreenwriterNationality());
 
         Location location = new Location();

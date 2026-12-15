@@ -2,8 +2,11 @@ package ru.itmo.movies.soap;
 
 import java.util.Locale;
 
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBException;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
@@ -13,16 +16,18 @@ import org.springframework.ws.soap.server.endpoint.AbstractSoapFaultDefinitionEx
 import org.springframework.ws.soap.server.endpoint.SoapFaultDefinition;
 
 import ru.itmo.movies.error.ApiException;
-import ru.itmo.movies.error.Error;
+import ru.itmo.movies.model.DetailsList;
+import ru.itmo.movies.model.FieldError;
+import ru.itmo.movies.model.MoviesFault;
 
 @Slf4j
 @Component
 class MoviesFaultResolver extends AbstractSoapFaultDefinitionExceptionResolver {
 
-    private final SoapPayloads payloads;
+    private final JAXBContext binding;
 
-    MoviesFaultResolver(SoapPayloads payloads) {
-        this.payloads = payloads;
+    MoviesFaultResolver() throws JAXBException {
+        binding = JAXBContext.newInstance(MoviesFault.class);
         setOrder(Ordered.HIGHEST_PRECEDENCE);
     }
 
@@ -43,16 +48,28 @@ class MoviesFaultResolver extends AbstractSoapFaultDefinitionExceptionResolver {
 
     @Override
     protected void customizeFault(Object endpoint, Exception exception, SoapFault fault) {
-        Error error = exception instanceof ApiException api
-                ? new Error(api.getStatus(), api.getCode(), api.getMessage(), api.getDetails())
-                : new Error(500, null, fault.getFaultStringOrReason());
-        var element = payloads.element("MoviesFault");
-        payloads.writeFields(element, error);
+        var detail = new MoviesFault();
+        detail.setTimestamp(OffsetDateTime.now(ZoneOffset.UTC));
+        detail.setMessage(fault.getFaultStringOrReason());
+        detail.setStatus(500);
+        if (exception instanceof ApiException api) {
+            detail.setStatus(api.getStatus());
+            detail.setCode(api.getCode().name());
+            if (api.getDetails() != null) {
+                var details = new DetailsList();
+                for (var violation : api.getDetails()) {
+                    var item = new FieldError();
+                    item.setField(violation.getField());
+                    item.setMessage(violation.getMessage());
+                    details.getItem().add(item);
+                }
+                detail.setDetails(details);
+            }
+        }
         try {
-            TransformerFactory.newDefaultInstance().newTransformer()
-                    .transform(new DOMSource(element), fault.addFaultDetail().getResult());
-        } catch (javax.xml.transform.TransformerException transformFailure) {
-            throw new IllegalStateException("Cannot serialize MoviesFault", transformFailure);
+            binding.createMarshaller().marshal(detail, fault.addFaultDetail().getResult());
+        } catch (JAXBException ex) {
+            throw new IllegalStateException("Cannot serialize MoviesFault", ex);
         }
     }
 }

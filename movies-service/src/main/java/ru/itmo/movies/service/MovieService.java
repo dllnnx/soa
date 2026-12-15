@@ -51,6 +51,7 @@ public class MovieService {
         repository.delete(entity);
     }
 
+    @Transactional(readOnly = true, timeout = 5)
     public MoviePage filter(MovieFilter filter, int page, int size, SortOrder sort) {
         var pageable = PageRequest.of(page, size,
                 Sort.by(sort.ascending() ? Sort.Direction.ASC : Sort.Direction.DESC, sort.key().getAttribute())

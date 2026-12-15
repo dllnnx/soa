@@ -1,35 +1,28 @@
 package ru.itmo.movies.operation;
 
-import java.util.Map;
 import java.util.UUID;
 
 import ru.itmo.movies.error.ApiException;
 import ru.itmo.movies.error.ErrorCode;
-import ru.itmo.movies.model.MovieGenre;
+import ru.itmo.movies.model.ExecuteOperationRequest;
 
 public record OperationCommand(UUID jobId, Type type, String genre) {
     public enum Type { REWARD_R, RESET_BY_GENRE }
 
-    public static class Request {
-        public String jobId;
-        public String type;
-        public Map<String, String> arguments;
-    }
-
-    public static OperationCommand from(Request request) {
+    public static OperationCommand from(ExecuteOperationRequest request) {
+        UUID id;
         try {
-            if (request == null) throw new IllegalArgumentException();
-            var id = UUID.fromString(request.jobId);
-            if (!id.toString().equalsIgnoreCase(request.jobId)) throw new IllegalArgumentException();
-            var type = Type.valueOf(request.type);
-            var args = request.arguments == null ? Map.<String, String>of() : request.arguments;
-            if (type == Type.REWARD_R && args.isEmpty()) return new OperationCommand(id, type, null);
-            if (type == Type.RESET_BY_GENRE && args.size() == 1 && args.containsKey("genre")) {
-                return new OperationCommand(id, type, MovieGenre.fromValue(args.get("genre")).name());
-            }
-        } catch (IllegalArgumentException | NullPointerException ignored) {
+            id = UUID.fromString(request.getJobId());
+            if (!id.toString().equalsIgnoreCase(request.getJobId())) throw new IllegalArgumentException();
+        } catch (IllegalArgumentException ex) {
+            throw new ApiException(ErrorCode.INVALID_PARAMETER, "jobId должен быть UUID");
         }
-        throw new ApiException(ErrorCode.INVALID_PARAMETER,
-                "Нужны UUID jobId, тип REWARD_R без аргументов или RESET_BY_GENRE с аргументом genre");
+        var type = Type.valueOf(request.getType().name());
+        var genre = request.getArguments() == null ? null : request.getArguments().getGenre();
+        if ((type == Type.RESET_BY_GENRE) != (genre != null)) {
+            throw new ApiException(ErrorCode.INVALID_PARAMETER,
+                    "REWARD_R не принимает аргументы, RESET_BY_GENRE требует genre");
+        }
+        return new OperationCommand(id, type, genre == null ? null : genre.value());
     }
 }

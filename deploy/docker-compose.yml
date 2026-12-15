@@ -104,7 +104,7 @@ services:
       MOVIES_DB_URL: jdbc:postgresql://postgres:5432/movies
       MOVIES_DB_USER: movies
       MOVIES_DB_PASSWORD: movies
-      JAVA_OPTS: "-Xms64m -Xmx256m -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true"
+      JAVA_OPTS: "-Xms64m -Xmx192m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:ActiveProcessorCount=2 -Djava.net.preferIPv4Stack=true"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/movies/actuator/health/readiness"]
       interval: 5s
