@@ -1,7 +1,8 @@
 FROM maven:3.9.9-eclipse-temurin-17 AS build
-WORKDIR /build
+WORKDIR /build/mule-integration
+COPY movies-service/src/main/resources/wsdl/ /build/movies-service/src/main/resources/wsdl/
 COPY mule-integration/ .
-RUN mvn -B package
+RUN --mount=type=cache,target=/root/.m2/repository mvn -B -ntp package
 
 FROM eclipse-temurin:17-jre-jammy
 ENV MULE_HOME=/opt/mule
@@ -16,6 +17,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl unzip && r
         -e 's/^wrapper.java.maxmemory=.*/wrapper.java.maxmemory=512/' /opt/mule/conf/wrapper.conf \
     && rm /tmp/mule.zip \
     && groupadd -r mule && useradd -r -g mule mule && chown -R mule:mule /opt/mule
-COPY --from=build --chown=mule:mule /build/target/movies-mule-*-mule-application.jar /opt/mule/apps/movies-mule.jar
+COPY --from=build --chown=mule:mule /build/mule-integration/target/movies-mule-*-mule-application.jar /opt/mule/apps/movies-mule.jar
 USER mule
 ENTRYPOINT ["/opt/mule/bin/mule", "console"]

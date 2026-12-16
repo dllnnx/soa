@@ -1,16 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mule xmlns="http://www.mulesoft.org/schema/mule/core"
       xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:wsc="http://www.mulesoft.org/schema/mule/wsc"
       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:schemaLocation="
         http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/wsc http://www.mulesoft.org/schema/mule/wsc/current/mule-wsc.xsd
         http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
     <http:listener-config name="REST">
         <http:listener-connection host="0.0.0.0" port="8080"/>
     </http:listener-config>
-    <http:request-config name="MoviesSoap" responseTimeout="8000">
-        <http:request-connection host="movies-transport" port="8081"/>
-    </http:request-config>
+    <wsc:config name="MoviesSoap">
+        <wsc:connection wsdlLocation="wsdl/movies.wsdl" service="MoviesService" port="MoviesSoapPort"
+                        address="http://movies-transport:8081/movies/soap">
+            <wsc:custom-transport-configuration>
+                <wsc:default-http-transport-configuration timeout="8000"/>
+            </wsc:custom-transport-configuration>
+        </wsc:connection>
+    </wsc:config>
 
     <flow name="health">
         <http:listener config-ref="REST" path="/health" allowedMethods="GET"/>
@@ -119,17 +126,20 @@
         <choice>
             <when expression="#[vars.status == null]">
                 <try>
-                    <http:request config-ref="MoviesSoap" method="POST" path="/movies/soap" outputMimeType="application/octet-stream">
-                        <http:headers><![CDATA[#[{
-    "Content-Type": "text/xml; charset=UTF-8",
-    "SOAPAction": '"' ++ "urn:soa:movies:v1/" ++ vars.route.operation ++ '"',
-    ("X-Internal-Token": vars.token) if (vars.route.operation == "ExecuteOperation" and vars.token != null)
-}]]]></http:headers>
-                        <http:response-validator>
-                            <http:success-status-code-validator values="200,400,500"/>
-                        </http:response-validator>
-                    </http:request>
-                    <set-variable variableName="rest" value="#[%dw 2.0&#10;import restResponse from modules::Movies&#10;output application/java&#10;---&#10;restResponse(vars.route, read(payload as Binary, &quot;application/xml&quot;))&#10;]"/>
+                    <try>
+                        <wsc:consume config-ref="MoviesSoap" operation="#[vars.route.operation]"
+                                     transportHeaders='#[{("X-Internal-Token": vars.token) if (vars.route.operation == "ExecuteOperation" and vars.token != null)}]'>
+                            <wsc:message>
+                                <wsc:body>#[payload]</wsc:body>
+                            </wsc:message>
+                        </wsc:consume>
+                        <set-variable variableName="rest" value="#[%dw 2.0&#10;import restResponse from modules::Movies&#10;output application/java&#10;---&#10;restResponse(vars.route, payload.body)]"/>
+                        <error-handler>
+                            <on-error-continue type="WSC:SOAP_FAULT" logException="false">
+                                <set-variable variableName="rest" value="#[%dw 2.0&#10;import restFault from modules::Movies&#10;output application/java&#10;---&#10;restFault(error.errorMessage.payload.detail)]"/>
+                            </on-error-continue>
+                        </error-handler>
+                    </try>
                     <set-variable variableName="status" value="#[vars.rest.status]"/>
                     <choice>
                         <when expression="#[vars.status == 204]">

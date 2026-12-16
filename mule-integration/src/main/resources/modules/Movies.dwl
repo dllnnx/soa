@@ -1,6 +1,5 @@
 %dw 2.0
 import fail from dw::Runtime
-ns soap http://schemas.xmlsoap.org/soap/envelope/
 ns m urn:soa:movies:v1
 
 fun toXml(value) =
@@ -11,15 +10,11 @@ fun toXml(value) =
     }
 
 fun soapRequest(route, body) = {
-    soap#Envelope: {
-        soap#Body: {
-            m#"$(route.operation ++ "Request")": toXml(
-                ((route.params default {}) filterObject ((value) -> value != null)) ++
-                (if (route.bodyField == "operation") body
-                 else if (route.bodyField != null) { (route.bodyField): body }
-                 else {}))
-        }
-    }
+    m#"$(route.operation ++ "Request")": toXml(
+        ((route.params default {}) filterObject ((value) -> value != null)) ++
+        (if (route.bodyField == "operation") body
+         else if (route.bodyField != null) { (route.bodyField): body }
+         else {}))
 }
 
 fun nullableNumber(value) = if (value == null) null else value as Number
@@ -99,13 +94,17 @@ fun resultToJson(operation, result) =
         else -> fail("Unsupported SOAP response: " ++ operation)
     }
 
-fun restResponse(route, message) = do {
-    var body = message.soap#Envelope.soap#Body
-    var fault = body.soap#Fault.detail.m#MoviesFault
+fun restFault(detail) = do {
+    var document = read(detail, "application/xml")
+    var fault = document.m#MoviesFault default document.detail.m#MoviesFault
+    ---
+    {status: fault.m#status as Number, body: faultToJson(fault)}
+}
+
+fun restResponse(route, body) = do {
     var response = body[(route.operation ++ "Response")]
     ---
-    if (fault != null) {status: fault.m#status as Number, body: faultToJson(fault)}
-    else if (route.status == 204 and ((keysOf(body) map ($ as String)) contains (route.operation ++ "Response")))
+    if (route.status == 204 and ((keysOf(body) map ($ as String)) contains (route.operation ++ "Response")))
         {status: 204, body: null}
     else if (response.m#result != null)
         {status: route.status, body: resultToJson(route.operation, response.m#result)}
